@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nạp dữ liệu Tin học Nhí lên Firebase + Google Sheet</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:820px;margin:30px auto;padding:0 16px;color:#16324a;line-height:1.5}
+button{font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:24px;background:#e97d12;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button.b{background:#1b78b8}button:disabled{background:#aab}
+pre{background:#0f2233;color:#cde;padding:14px;border-radius:12px;min-height:160px;white-space:pre-wrap}
+.w{background:#fbeedd;border-left:5px solid #e97d12;padding:10px 14px;border-radius:8px}
+fieldset{border:2px solid #c9d9e6;border-radius:14px;margin:14px 0;padding:10px 16px}
+legend{font-weight:800;padding:0 6px}
+input[type=password]{font:inherit;padding:8px 12px;border:2px solid #c9d9e6;border-radius:10px;min-width:240px}
+label{display:block;margin:6px 0}
+table{border-collapse:collapse}td{padding:2px 10px;border-bottom:1px solid #e3ecf3}
+</style></head>
+<body>
+<h1>Nạp dữ liệu Tin học Nhí</h1>
+<p class="w">Firestore phải đang <b>mở quyền ghi</b> cho <code>tn_levels</code> và <code>tn_roster</code> (xem <code>firestore.rules</code>). Nạp xong hãy khoá lại ngay.</p>
+
+<fieldset><legend>Dữ liệu sẽ nạp</legend><div id="sum">Đang đọc tệp…</div></fieldset>
+
+<fieldset><legend>1. Firebase (Firestore)</legend>
+  <label><input type="radio" name="m" value="hk1" checked> Chỉ <b>Đề KT cuối HK1</b> (khối 3–5) + <b>danh sách học sinh</b> — không đụng tới IC3 Spark</label>
+  <label><input type="radio" name="m" value="all"> <b>XÓA SẠCH</b> mọi bộ câu hỏi rồi nạp lại tất cả (IC3 Spark LV1–3 + Đề HK1) + danh sách học sinh</label>
+  <button id="go">Nạp lên Firebase</button>
+</fieldset>
+
+<fieldset><legend>2. Google Sheet (Apps Script)</legend>
+  <p style="margin-top:0">Ghi đề HK1, ngân hàng câu hỏi và danh sách học sinh vào Google Sheet (sheet <i>NganHang</i>, <i>DeThi_HK1</i>, <i>HocSinh</i>). Cần triển khai bản <code>Code.gs</code> mới và đặt mật khẩu bằng hàm <code>caiMatKhau()</code>.</p>
+  <label>Mật khẩu nạp dữ liệu: <input type="password" id="key" autocomplete="off"></label>
+  <label><input type="checkbox" id="gsSpark"> Gửi cả IC3 Spark (≈2,5 MB, chậm hơn)</label>
+  <button class="b" id="gs">Gửi lên Google Sheet</button>
+</fieldset>
+<pre id="log">Sẵn sàng.</pre>
+
+<script src="spark-bank.js"></script>
+<script src="de-hk1.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getFirestore,collection,getDocs,doc,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyB1D8hVpFVLokRy2mcXWhrX6Xl6Xt_fca4",authDomain:"datapp2.firebaseapp.com",projectId:"datapp2",storageBucket:"datapp2.firebasestorage.app",messagingSenderId:"830517756987",appId:"1:830517756987:web:e4211c7138d689f72e081e",measurementId:"G-94Y7375FGY"}));
+const APPS_URL="https://script.google.com/macros/s/AKfycbybOMAH7TEYZOwLChFU5BUHITeV3AzGcRVOrv_z9uVr4j__rY0hTP_Bw9_SfF0UI3Pw/exec"; // giống tinhoc-nhi.html
+const XOA_THEM=[]; // nếu bộ câu hỏi cũ nằm ở collection khác, ghi tên vào đây, ví dụ ["questions"]
+const MAX=300000; // byte tối đa mỗi tài liệu (Firestore giới hạn 1 MB)
+const $=document.getElementById("log");const log=t=>{$.textContent+="\n"+t};
+const SP=window.SPARK_BANK,HK=window.DE_HK1,DS=window.DS_HOCSINH||{};
+const nHS=Object.values(DS).reduce((a,l)=>a+l.length,0);
+document.getElementById("sum").innerHTML=`<table>
+<tr><td>Đề KT cuối HK1</td><td>${HK?Object.entries(HK.levels).map(([k,L])=>`${k}: ${Object.keys(L.questions).length} câu`).join(" · "):"<b style=color:#d64545>thiếu de-hk1.js</b>"}</td></tr>
+<tr><td>IC3 Spark</td><td>${SP?Object.entries(SP.levels).map(([k,L])=>`${k}: ${Object.keys(L.questions).length} câu`).join(" · "):"(không có spark-bank.js)"}</td></tr>
+<tr><td>Học sinh</td><td>${nHS} bạn · ${Object.keys(DS).length} lớp (${Object.keys(DS).join(", ")})</td></tr></table>`;
+
+async function wipeLevel(col,id){ // xóa 1 tài liệu + tập con chunks
+  const sub=await getDocs(collection(db,col,id,"chunks"));
+  for(let i=0;i<sub.docs.length;i+=400){const b=writeBatch(db);sub.docs.slice(i,i+400).forEach(x=>b.delete(x.ref));await b.commit()}
+  const b=writeBatch(db);b.delete(doc(db,col,id));await b.commit();return 1+sub.size;
+}
+async function wipe(col){const snap=await getDocs(collection(db,col));let n=0;for(const d of snap.docs)n+=await wipeLevel(col,d.id);log(`Đã xóa ${n} tài liệu trong "${col}".`)}
+async function putLevel(lv,L,version){
+  const chunks=[];let cur={},size=0;
+  for(const [id,q] of Object.entries(L.questions)){
+    const s=JSON.stringify(q).length*2;
+    if(size+s>MAX&&size){chunks.push(cur);cur={};size=0}
+    cur[id]=q;size+=s;
+  }
+  if(size)chunks.push(cur);
+  for(let i=0;i<chunks.length;i++){const b=writeBatch(db);b.set(doc(db,"tn_levels",lv,"chunks","c"+i),{qs:chunks[i]});await b.commit()}
+  // tài liệu mô tả ghi sau cùng để người học không thấy dữ liệu dở dang
+  const b=writeBatch(db);b.set(doc(db,"tn_levels",lv),{name:L.name,version:version+"-"+Date.now(),groups:L.groups,chunks:chunks.length,total:Object.keys(L.questions).length});await b.commit();
+  log(`${lv}: ${Object.keys(L.questions).length} câu, ${L.groups.length} nhóm bài, ${chunks.length} khối dữ liệu.`);
+}
+async function putRoster(){
+  const old=await getDocs(collection(db,"tn_roster"));const b0=writeBatch(db);old.docs.forEach(d=>{if(!DS[d.id])b0.delete(d.ref)});await b0.commit();
+  const b=writeBatch(db);Object.entries(DS).forEach(([c,names])=>b.set(doc(db,"tn_roster",c),{names,updated:new Date().toISOString()}));await b.commit();
+  log(`Danh sách học sinh: ${nHS} bạn, ${Object.keys(DS).length} lớp.`);
+}
+document.getElementById("go").onclick=async e=>{
+  const all=document.querySelector("input[name=m]:checked").value==="all";
+  if(!HK){alert("Thiếu tệp de-hk1.js");return}
+  if(!confirm(all?"XÓA SẠCH mọi câu hỏi cũ và nạp lại tất cả? Không thể hoàn tác.":"Nạp (ghi đè) Đề HK1 khối 3–5 và danh sách học sinh?"))return;
+  e.target.disabled=true;$.textContent="Bắt đầu…";
+  try{
+    if(all){for(const c of ["tn_levels",...XOA_THEM])await wipe(c);
+      if(SP)for(const [lv,L] of Object.entries(SP.levels))await putLevel(lv,L,SP.version)}
+    else for(const lv of Object.keys(HK.levels))await wipeLevel("tn_levels",lv);
+    for(const [lv,L] of Object.entries(HK.levels))await putLevel(lv,L,HK.version);
+    await putRoster();
+    log("\nXONG. Hãy khoá luật ghi trong Firebase (xem firestore.rules).");
+  }catch(err){log("LỖI: "+err.message+"\n(Nếu là 'permission-denied': tạm mở luật ghi cho tn_levels và tn_roster rồi chạy lại.)")}
+  e.target.disabled=false;
+};
+document.getElementById("gs").onclick=async e=>{
+  const key=document.getElementById("key").value.trim();if(!key){alert("Nhập mật khẩu nạp dữ liệu");return}
+  const levels=Object.assign({},HK?HK.levels:{},document.getElementById("gsSpark").checked&&SP?SP.levels:{});
+  e.target.disabled=true;log("\nĐang gửi lên Google Sheet…");
+  try{
+    // gửi từng bộ một để tránh quá giới hạn của Apps Script
+    const ids=Object.keys(levels);
+    for(let i=0;i<ids.length;i++){
+      const body={action:"import",key,version:HK.version,levels:{[ids[i]]:levels[ids[i]]}};
+      if(i===ids.length-1){body.roster=DS;body.levels=Object.fromEntries(ids.filter(x=>x.startsWith("HK1_")||x===ids[i]).map(x=>[x,levels[x]]))}
+      const r=await fetch(APPS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+      const j=await r.json();if(!j.ok)throw new Error(j.error||"không rõ");
+      log(`  ${ids[i]} ✓`+(j.students?` · ${j.students} học sinh`:""));
+    }
+    log("Google Sheet: XONG.");
+  }catch(err){log("LỖI Google Sheet: "+err.message+"\n(Kiểm tra đã triển khai bản Code.gs mới, đúng mật khẩu, quyền truy cập 'Bất kỳ ai'.)")}
+  e.target.disabled=false;
+};
+</script></body></html>
