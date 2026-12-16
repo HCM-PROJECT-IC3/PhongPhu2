@@ -3,6 +3,7 @@
  *  - Ghi kết quả bài làm vào sheet "KetQua" + trả bảng xếp hạng.
  *  - Lưu ngân hàng câu hỏi (sheet "NganHang") và đề HK1 dạng dễ đọc (sheet "DeThi_HK1").
  *  - Lưu danh sách học sinh – CHỈ họ tên + lớp (sheet "HocSinh").
+ *  - Nhận bài thực hành (sheet "ThucHanh") và tệp đính kèm (thư mục Drive "Tin học Nhí - Bài thực hành").
  *
  * Cách dùng: mở Google Sheet > Tiện ích mở rộng > Apps Script > dán mã này > Lưu.
  *   1) Chạy hàm caiMatKhau() một lần (đổi MAT_KHAU_MOI bên dưới trước) để đặt mật khẩu nạp dữ liệu.
@@ -37,6 +38,8 @@ function doPost(e) {
   try {
     const h = JSON.parse(e.postData.contents);
     if (h.action === 'import') return json_(import_(h));
+    if (h.action === 'practice') return json_(practice_(h));
+    if (h.action === 'upload') return json_(upload_(h));
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
     sheet_().appendRow([new Date(), String(h.name || '').slice(0, 60), h.cls || '', h.lv || '', h.title || '', h.mode || '',
       Number(h.score) || 0, Number(h.total) || 0, Number(h.pct) || 0,
@@ -46,6 +49,37 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
+}
+
+// ===== Bài thực hành: chữ học sinh gõ (sheet "ThucHanh") + tệp đính kèm (thư mục Drive) =====
+const SH_TH = 'ThucHanh', THU_MUC = 'Tin học Nhí - Bài thực hành';
+const DUOI_TEP = /\.(docx?|pptx?|ppsx?|xlsx?|odt|odp|ods|rtf|txt)$/i, TEP_MAX = 4 * 1024 * 1024;
+const s_ = (x, n) => String(x == null ? '' : x).slice(0, n);
+function practice_(h) {
+  const sh = sheetOf_(SH_TH, ['Thời gian', 'Họ tên', 'Lớp', 'Khối', 'Bài', 'Câu', 'Đề', 'Nội dung', 'Bài làm', 'Độ chính xác (%)', 'Tệp đính kèm']);
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const now = new Date();
+    const rows = (h.answers || []).slice(0, 10).map(a => [now, s_(h.name, 60), s_(h.cls, 10), s_(h.lv, 20), s_(h.title, 200),
+      Number(a.cau) || '', s_(a.de, 5), s_(a.bai, 100), s_(a.text, 4000), a.acc === '' || a.acc == null ? '' : Number(a.acc), s_(a.files, 500)]);
+    if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function folder_(parent, name) {
+  const it = parent ? parent.getFoldersByName(name) : DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : (parent ? parent.createFolder(name) : DriveApp.createFolder(name));
+}
+function upload_(h) {
+  const ten = s_(h.fileName, 120).replace(/[\\/:*?"<>|]/g, '_');
+  if (!DUOI_TEP.test(ten)) return { ok: false, error: 'Chỉ nhận tệp Word, PowerPoint, Excel.' };
+  const bytes = Utilities.base64Decode(String(h.data || ''));
+  if (!bytes.length || bytes.length > TEP_MAX) return { ok: false, error: 'Tệp rỗng hoặc lớn hơn 4MB.' };
+  const lop = s_(h.cls, 10).replace(/[^\w.]/g, '') || 'Khac';
+  const dir = folder_(folder_(null, THU_MUC), 'Lớp ' + lop);
+  const f = dir.createFile(Utilities.newBlob(bytes, s_(h.mime, 100) || 'application/octet-stream',
+    s_(h.name, 60) + ' - ' + lop + ' - Câu ' + (Number(h.cau) || '') + ' - ' + ten));
+  return { ok: true, url: f.getUrl() };
 }
 
 // ===== Nạp dữ liệu từ nhap-du-lieu.html (cần mật khẩu) =====

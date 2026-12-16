@@ -278,6 +278,111 @@ body.exam .qbar-in,body.exam .qwrap,body.exam .qnav-in{max-width:none}
   .alert{margin-top:6px}
 }
 @media(max-width:480px){.tnav span{display:none}.tnav{font-size:20px}.logo div{display:none}}
+/* ===== PHÒNG THI MỚI (Trắc nghiệm / Thực hành) ===== */
+#exam{--xbg:#eef1f6;--xcard:#fff;--xline:#e3e8ef;--xink:#1d2433;--xmute:#5b6576;--xblue:#2563eb;--xstripe:#f6f8fb;--xpill:#fdecec;--xred:#e0453a;
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--xink);background:var(--xbg);min-height:100vh}
+:root[data-theme=dark] #exam{--xbg:#0d1a26;--xcard:#15283a;--xline:#2a425a;--xink:#e6eef6;--xmute:#9db1c4;--xblue:#5b9bff;--xstripe:#1a3047;--xpill:#3a1c1c;--xred:#ff7b72}
+.ex{height:100vh;display:flex;flex-direction:column;gap:20px;padding:20px}
+.ex-card{background:var(--xcard);border-radius:18px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.ex-top{display:flex;align-items:center;gap:16px;padding:14px 30px;flex:none}
+.ex-top h1{font-size:clamp(17px,1.6vw,24px);font-weight:700;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-tl{font-size:clamp(15px,1.25vw,20px);white-space:nowrap}
+.ex-clock{display:inline-flex;align-items:center;gap:8px;background:#fff4e5;border:1px solid #fde1b8;color:#d97706;border-radius:12px;padding:8px 18px;font-weight:700;font-size:clamp(17px,1.4vw,22px);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+:root[data-theme=dark] .ex-clock{background:#3b2a17;border-color:#5c3f1d;color:#ffb44d}
+.ex-clock.low{background:#fdecec;border-color:#f8c4c4;color:#d92d20;animation:pulse 1s infinite}
+.ex-clock.res{background:#e7f6ec;border-color:#b6e2c4;color:#15803d}
+.ex-clock svg{width:1.1em;height:1.1em}.ex-clock.res svg{display:none}
+.ex-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,460px);gap:clamp(20px,2vw,40px)}
+.ex-main{overflow:auto;padding:24px 0 30px;scroll-behavior:smooth}
+.ex-sec{margin:0 30px 8px;background:var(--xstripe);border:1px solid var(--xline);border-radius:14px;padding:16px 20px;font-weight:700;font-size:17px}
+.exq{padding:22px 30px 24px;border-bottom:1px solid var(--xline);scroll-margin-top:8px}
+.exq:nth-of-type(even){background:var(--xstripe)}
+.exq:last-of-type{border-bottom:0}
+.exq-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.exq-h b{font-size:18px}
+.pill{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px;border:1px solid var(--xline);color:var(--xmute);background:var(--xstripe)}
+.pill.r{background:var(--xpill);border-color:#f7c4c0;color:var(--xred)}
+.pill.ok{background:#e7f6ec;border-color:#b6e2c4;color:#15803d}.pill.bad{background:#fdecec;border-color:#f7c4c0;color:#d92d20}
+.serif{font-family:"Times New Roman",Times,"Noto Serif",serif}
+.exq-t{font-family:"Times New Roman",Times,"Noto Serif",serif;font-weight:700;font-size:clamp(19px,1.45vw,23px);line-height:1.45;margin:0 0 20px;white-space:pre-line}
+.exq-img{max-width:100%;max-height:300px;display:block;margin:0 0 18px;border-radius:12px;border:1px solid var(--xline)}
+.exo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;max-width:1040px}
+.exo.long{grid-template-columns:minmax(0,1fr);max-width:820px}
+.exo-i{display:flex;align-items:center;gap:14px;border:1px solid var(--xline);background:var(--xcard);border-radius:14px;padding:13px 20px;min-height:62px;cursor:pointer;transition:border-color .15s,background .15s}
+.exo-i:hover{border-color:#9db8f0}
+.exo-i input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #c4cbd6;background:var(--xcard);display:grid;place-items:center;cursor:inherit}
+.exo-i input:checked{border-color:var(--xblue)}
+.exo-i input:checked:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--xblue)}
+.exo-i input:focus-visible{outline:3px solid #93b4f5;outline-offset:2px}
+.exo-i .ltr{flex:none;width:26px;height:26px;border-radius:7px;background:var(--xstripe);border:1px solid var(--xline);display:grid;place-items:center;font-size:13px;font-weight:800}
+.exo-i .txt{font-family:"Times New Roman",Times,"Noto Serif",serif;font-size:clamp(18px,1.35vw,22px);line-height:1.35}
+.exo-i img{height:44px;width:auto;border-radius:6px}
+.exo-i.on{border-color:var(--xblue);background:#eef4ff}.exo-i.on .ltr{background:var(--xblue);border-color:var(--xblue);color:#fff}
+.exo-i.ok{border-color:#22a559;background:#e9f8ef}.exo-i.ok .ltr{background:#22a559;border-color:#22a559;color:#fff}
+.exo-i.bad{border-color:#e0453a;background:#fdeeed}.exo-i.bad .ltr{background:#e0453a;border-color:#e0453a;color:#fff}
+:root[data-theme=dark] .exo-i.on{background:#1b3358}:root[data-theme=dark] .exo-i.ok{background:#173a24}:root[data-theme=dark] .exo-i.bad{background:#3a1c1c}
+.exo-i.lock{cursor:default}
+.exfb{margin-top:14px;max-width:1040px}
+.exfb .vd{border-radius:12px;padding:10px 16px;font-weight:700}
+.exfb .vd.ok{background:#e7f6ec;color:#15803d}.exfb .vd.bad{background:#fdecec;color:#c4320a}
+.exfb .xp{margin-top:8px;background:#eef4ff;border-radius:12px;padding:10px 16px;line-height:1.5}
+:root[data-theme=dark] .exfb .vd.ok{background:#173a24}:root[data-theme=dark] .exfb .vd.bad{background:#3a1c1c}:root[data-theme=dark] .exfb .xp{background:#1b3358}
+.ex-intro{font-weight:600;margin:0 0 10px;line-height:1.5}
+.ex-poem{font-family:"Times New Roman",Times,"Noto Serif",serif;font-size:clamp(19px,1.4vw,23px);line-height:1.75;margin:4px 0 14px;padding-left:clamp(10px,3vw,48px)}
+.ex-poem .pt{font-weight:700;padding-left:24px}.ex-poem .ps{font-style:italic;padding-left:36px}
+.ex-poem .pl{white-space:pre-line;margin-top:6px}.ex-poem .pa{padding-left:84px;margin-top:14px}
+.ex-slides{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+.ex-slides span{border:1px solid var(--xline);background:var(--xcard);border-radius:10px;padding:10px 14px;font-weight:600}
+.ex-req{margin:0 0 14px;line-height:1.55}.ex-req ul{margin:4px 0 0}
+.ex-ta{width:100%;min-height:180px;border:1px solid var(--xline);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.6;resize:vertical;background:var(--xcard);color:var(--xink);font-family:inherit}
+.ex-ta:focus{outline:none;border-color:var(--xblue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.ex-ta:disabled{opacity:.85}
+.ex-cnt{font-size:14px;margin:8px 0 14px;color:var(--xmute)}.ex-cnt b{color:var(--xblue)}.ex-cnt .acc{margin-left:10px;font-weight:700;color:var(--xink)}
+.ex-att{display:inline-flex;align-items:center;gap:8px;border:1px dashed #6f9cf0;background:#eef4ff;color:var(--xblue);border-radius:10px;padding:8px 18px;font-weight:700;font-size:16px}
+:root[data-theme=dark] .ex-att{background:#1b3358}
+.ex-att svg{width:18px;height:18px}
+.ex-note{font-size:14px;font-style:italic;color:var(--xmute);margin:10px 0 0}
+.ex-files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ex-files div{display:flex;align-items:center;gap:10px;font-size:14px;border:1px solid var(--xline);border-radius:10px;padding:6px 12px;max-width:560px;background:var(--xcard)}
+.ex-files div span{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-files button{border:0;background:none;color:var(--xred);font-weight:700}
+.ex-files .st{font-size:12px;color:var(--xmute)}.ex-files .st.ok{color:#15803d}.ex-files .st.bad{color:#d92d20}
+.ex-lines{display:grid;gap:3px;margin-top:12px;font-size:15px;max-width:820px}
+.ex-lines div{padding:3px 10px;border-radius:8px}.ex-lines .y{background:var(--ok-l)}.ex-lines .n{background:var(--bad-l)}
+.ex-end{padding:24px 30px 0;text-align:center}
+.ex-side{display:flex;flex-direction:column;padding:28px 30px 26px;overflow:auto}
+.ex-side h2{font-size:clamp(20px,1.5vw,25px);font-weight:700;margin-bottom:18px}
+.ex-kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(16px,1.2vw,19px);margin-bottom:14px}
+.ex-kv b{font-weight:700}.ex-kv b.bl{color:var(--xblue)}
+.ex-side hr{border:0;border-top:1px solid var(--xline);margin:10px 0 22px;width:100%}
+.ex-side h3{font-size:16px;font-weight:700;margin-bottom:12px}
+.ex-lg{display:flex;gap:18px;font-size:14px;color:var(--xmute);margin-bottom:18px}
+.ex-lg span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:#dfe5ee}
+.ex-lg .a:before{background:var(--xblue)}.ex-lg .o:before{background:#22a559}.ex-lg .x:before{background:#e0453a}
+.ex-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ex-grid button{height:46px;border:1px solid var(--xline);background:var(--xcard);border-radius:10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--xink)}
+.ex-grid button:hover{border-color:var(--xblue)}
+.ex-grid button.a{background:#eef4ff;border-color:#9db8f0;color:var(--xblue)}
+.ex-grid button.ok{background:#e7f6ec;border-color:#9fd8b3;color:#15803d}.ex-grid button.bad{background:#fdecec;border-color:#f4b4ae;color:#d92d20}
+:root[data-theme=dark] .ex-grid button.a{background:#1b3358}:root[data-theme=dark] .ex-grid button.ok{background:#173a24}:root[data-theme=dark] .ex-grid button.bad{background:#3a1c1c}
+.ex-foot{margin-top:auto;padding-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ex-foot button{height:64px;border-radius:14px;font-weight:700;font-size:clamp(18px,1.4vw,22px)}
+.ex-b1{border:1px solid var(--xline);background:var(--xcard);color:var(--xink)}.ex-b1:hover{border-color:#9db8f0}
+.ex-b2{border:0;color:#fff;background:linear-gradient(90deg,#2b7be4,#14b0d4);box-shadow:0 4px 12px rgba(37,99,235,.25)}.ex-b2:hover{filter:brightness(1.06)}
+.ex-b2.sm{height:52px;padding:0 36px;font-size:18px;border-radius:14px}
+@media(max-width:900px){
+  .ex{height:auto;min-height:100vh;padding:10px;gap:10px}
+  .ex-top{position:sticky;top:0;z-index:5;padding:10px 14px;flex-wrap:wrap;gap:6px 10px}
+  .ex-top h1{white-space:normal;font-size:16px;flex-basis:100%}
+  .ex-tl{font-size:14px;margin-left:auto}
+  .ex-body{display:flex;flex-direction:column-reverse;gap:10px}
+  .ex-main{overflow:visible;padding:14px 0 20px}
+  .ex-sec{margin:0 14px 6px}.exq{padding:16px 14px 18px}.ex-end{padding:16px 14px 0}
+  .ex-side{padding:16px}.ex-side h2{display:none}.ex-side hr{margin:6px 0 12px}
+  .ex-foot{padding-top:14px;gap:10px}.ex-foot button{height:50px}
+  .ex-poem{padding-left:0}
+  .exq{scroll-margin-top:120px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.sb,.qbar,.qnav,.side{display:none!important}body{display:block}}
 </style>
@@ -344,6 +449,24 @@ body.exam .qbar-in,body.exam .qwrap,body.exam .qnav-in{max-width:none}
     <button class="btn lg pri" id="next">Câu tiếp →</button>
   </div></div>
 </section>
+
+<section id="exam" class="hide"><div class="ex">
+  <header class="ex-card ex-top"><h1 id="exT"></h1><span class="ex-tl" id="exTl">Thời gian còn lại:</span>
+    <span class="ex-clock" id="exClock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="exTime">00:00</span></span></header>
+  <div class="ex-body">
+    <div class="ex-card ex-main" id="exMain"></div>
+    <aside class="ex-card ex-side">
+      <h2>Thời gian làm bài</h2>
+      <div class="ex-kv"><span id="exK1">Thời gian làm bài:</span><b id="exV1"></b></div>
+      <div class="ex-kv"><span id="exK2">Số câu đã trả lời:</span><b class="bl" id="exV2"></b></div>
+      <hr>
+      <h3>Đáp án bạn chọn</h3>
+      <div class="ex-lg" id="exLg"></div>
+      <div class="ex-grid" id="exGrid"></div>
+      <div class="ex-foot"><button class="ex-b1" id="exB1">Đóng</button><button class="ex-b2" id="exB2">Nộp bài</button></div>
+    </aside>
+  </div>
+</div></section>
 
 <section id="res" class="hide"><div class="wrap" id="resBox"></div></section>
 <section id="hist" class="hide"><div class="wrap" id="histBox"></div></section>
@@ -466,16 +589,15 @@ async function renderPick(){
     if(!DATA[lv])A.innerHTML='<p class="mute">Đang tải đề…</p>';
     const d=await loadLevel(lv);if(S.prog!=="hk1"||lv!=="HK1_K"+GRADE_NUM[S.grade])return;
     if(!d){A.innerHTML='<p class="mute">Không tải được đề.</p>';return}
-    const T=d.groups.filter(g=>g.kind==="test"),R=d.groups.filter(g=>g.kind==="review"),L=d.groups.filter(g=>g.kind==="lesson"),gi=g=>d.groups.indexOf(g);
-    const mix=R.filter(g=>!/^Ôn tập Đề/.test(g.title));
-    A.innerHTML=`<div class="tests">${T.map((g,i)=>{const r=R.find(x=>x.title==="Ôn tập Đề "+(i+1));
-        return`<div class="test main"><span class="kick">Đề ${i+1}</span><h3>Kiểm tra cuối học kỳ 1</h3>
-        <div class="meta">${g.qids.length} câu · ${g.minutes||35} phút · kèm đề thực hành</div>
-        <div class="acts"><button class="btn or" data-start="${lv}|${gi(g)}|test">Thi thử</button>${r?`<button class="btn" data-start="${lv}|${gi(r)}|practice">Ôn tập</button>`:""}</div></div>`}).join("")}
-      ${mix.map(g=>`<div class="test"><span class="kick">Tổng hợp</span><h3>${esc(g.title)}</h3><div class="meta">${g.qids.length} câu trộn, có giải thích ngay</div>
-        <div class="acts"><button class="btn" data-start="${lv}|${gi(g)}|practice">Ôn tập</button><button class="btn" data-start="${lv}|${gi(g)}|test">Tính giờ</button></div></div>`).join("")}
-      ${L.length?`<div class="test"><span class="kick">Thực hành</span><h3>Luyện gõ bài thơ</h3><div class="meta">Gõ lại bài thơ trong đề, máy chấm độ chính xác</div>
-        <div class="acts">${L.map(g=>{const t=g.title.replace(/^Luyện gõ: /,"").replace(/ \(Đề \d\)$/,"");return`<button class="btn" title="${esc(t)}" data-start="${lv}|${gi(g)}|practice">${esc(t)}</button>`}).join("")}</div></div>`:""}</div>${NEED}`;
+    const P=hk1Sets(d),apps=uniq(P.th.map(p=>p.app)).join(", "),poems=P.th.filter(p=>p.poem);
+    A.innerHTML=`<div class="tests">
+      <div class="test main"><span class="kick">Bài trắc nghiệm</span><h3>Kiểm tra cuối học kỳ 1</h3>
+        <div class="meta">${P.tn.length} câu · ${HK1_MIN.tn} phút · gộp câu hỏi của Đề 1 và Đề 2</div>
+        <div class="acts"><button class="btn or" data-start="EX|tn|test">Làm bài</button><button class="btn" data-start="EX|tn|practice">Ôn tập</button></div></div>
+      <div class="test main"><span class="kick">Bài thực hành</span><h3>${poems.length===P.th.length?"Gõ bài thơ":"Thực hành "+esc(apps)}</h3>
+        <div class="meta">${P.th.length} bài · ${HK1_MIN.th} phút · ${poems.length===P.th.length?esc(poems.map(p=>p.poem.title).join(", ")):"nộp tệp cho thầy cô chấm"}</div>
+        <div class="acts"><button class="btn or" data-start="EX|th|test"${P.th.length?"":" disabled"}>Làm bài</button><button class="btn" data-start="EX|th|practice"${P.th.length?"":" disabled"}>${poems.length?"Luyện gõ":"Xem đề"}</button></div></div>
+    </div>${NEED}`;
   }else{
     const sp=S.spark,lv=SPARK_LV[sp.lv];
     A.innerHTML=`<div class="row"><div><label class="f" for="spLv">Cấp độ</label><select class="inp" id="spLv">${Object.keys(SPARK_LV).map(x=>`<option ${x===sp.lv?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -497,7 +619,7 @@ async function renderPick(){
     $("spLesson").onchange=e=>{sp.i=+e.target.value;upd()};
     $("spMode").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;sp.mode=b.dataset.m;renderPick()};
   }
-  A.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{const[lv,gi,mode]=b.dataset.start.split("|");begin(lv,+gi,mode)});
+  A.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{const[lv,gi,mode]=b.dataset.start.split("|");lv==="EX"?exBegin(gi,mode):begin(lv,+gi,mode)});
   refresh();
 }
 
@@ -549,9 +671,9 @@ function mineText(c){const r=c.r;switch(c.t){
 
 /* ===== PHÒNG THI: mỗi lần một câu ===== */
 let Q=null;
-function view(v){["home","quiz","res","hist","rank"].forEach(x=>$(x).classList.toggle("hide",x!==v));
-  document.body.classList.toggle("exam",v==="quiz");
-  try{if(v==="quiz"){if(!document.fullscreenElement&&innerWidth>900)document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+function view(v){["home","quiz","exam","res","hist","rank"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+  const room=v==="quiz"||v==="exam";document.body.classList.toggle("exam",room);
+  try{if(room){if(!document.fullscreenElement&&innerWidth>900)document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
   const t=v==="hist"||v==="rank"?v:"home";document.querySelectorAll(".tnav").forEach(b=>b.classList.toggle("on",b.dataset.v===t));scrollTo(0,0);sideInfo()}
 function begin(lv,gi,mode){
   if(!(S.cls&&nameOk())){$("pick").focus();refresh();return}
@@ -722,11 +844,166 @@ function showResult(){
   $("rAgain").onclick=()=>Q.gi<0?daily():begin(Q.lv,Q.gi,Q.mode);$("rHome").onclick=()=>view("home");
 }
 
+/* ===== PHÒNG THI MỚI: Trắc nghiệm (gộp Đề 1 + Đề 2) và Thực hành (gộp 2 bài) =====
+   Mọi câu hiện trên một trang, bảng "Đáp án bạn chọn" bên phải. */
+const HK1_MIN={tn:30,th:30}; // số phút làm bài
+const EX_MAX_CH=4000,EX_MAX_FILES=5,EX_MAX_MB=4;
+const EX_ACCEPT=".doc,.docx,.ppt,.pptx,.pps,.ppsx,.xls,.xlsx,.odt,.odp,.ods,.rtf,.txt";
+const EX_EXT=/\.(docx?|pptx?|ppsx?|xlsx?|odt|odp|ods|rtf|txt)$/i;
+const CLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
+function hk1Sets(d){
+  const T=d.groups.filter(g=>g.kind==="test");
+  const mix=d.groups.find(g=>g.kind==="review"&&!/^Ôn tập Đề/.test(g.title)); // bộ đã gộp + bỏ câu trùng của 2 đề
+  let tn=mix?mix.qids.slice():[];
+  if(!tn.length){const s=new Set();T.forEach(g=>g.qids.forEach(id=>{const k=d.questions[id].question.trim().toLowerCase();if(!s.has(k)){s.add(k);tn.push(id)}}))}
+  tn=tn.filter(id=>d.questions[id]&&d.questions[id].type==="single");
+  const pass={};d.groups.filter(g=>g.kind==="lesson").forEach(g=>g.qids.forEach(id=>{const q=d.questions[id];if(q&&q.title)pass[q.title]=q.pass}));
+  const th=T.filter(g=>g.exam&&g.exam.practice).map(g=>{const p=Object.assign({de:g.exam.de},g.exam.practice);p.pass=p.poem?(pass[p.poem.title]||90):0;return p});
+  return{tn,th,year:T[0]&&T[0].exam?T[0].exam.year:""};
+}
+let E=null;
+const exDone=it=>E.kind==="tn"?it.a!==null:(it.a.trim()!==""||it.files.length>0);
+const exAcc=it=>typingStat({r:{text:it.p.poem.text},a:it.a}).acc;
+function exBegin(kind,mode){
+  if(!(S.cls&&nameOk())){$("pick").focus();refresh();return}
+  const lv="HK1_K"+GRADE_NUM[S.grade];if(!DATA[lv])return;
+  if(mode!=="test")return exStart(lv,kind,mode);
+  const P=hk1Sets(DATA[lv]),n=kind==="tn"?P.tn.length:P.th.length;
+  modal(`<h2>Vào phòng thi</h2><p class="mute" style="margin:4px 0 14px">${kind==="tn"?"Bài trắc nghiệm":"Bài thực hành"} · Tin học ${esc(S.grade)} · Năm học ${esc(P.year)}</p>
+    <table><tr><td>Thí sinh</td><td><b>${esc(S.name.trim())}</b></td></tr><tr><td>Lớp</td><td><b>${esc(S.cls)}</b></td></tr>
+    <tr><td>Số câu</td><td>${n} câu ${kind==="tn"?"trắc nghiệm, mỗi câu 1 đáp án":"tự luận"}</td></tr>
+    <tr><td>Thời gian</td><td>${HK1_MIN[kind]} phút, hết giờ tự nộp bài</td></tr>
+    <tr><td>Chấm điểm</td><td>${kind==="tn"?"Thang điểm 10, xem kết quả ngay khi nộp":P.th.some(p=>p.poem)?"Máy chấm độ chính xác bài gõ, thầy cô chấm tệp đính kèm":"Thầy cô chấm bài và tệp đính kèm"}</td></tr></table>`,
+    `<button class="btn or lg" id="mgo">Bắt đầu làm bài</button>`);
+  $("mgo").onclick=()=>{closeModal();exStart(lv,kind,mode)};
+}
+function exStart(lv,kind,mode){
+  const d=DATA[lv],P=hk1Sets(d),test=mode==="test";
+  clearInterval(E&&E.timer);
+  E={lv,kind,mode,test,over:false,started:Date.now(),left:HK1_MIN[kind]*60,
+    items:kind==="tn"?(test?P.tn:shuffle(P.tn)).map(id=>{const r=d.questions[id];return{r,opts:test?r.options.slice():shuffle(r.options),a:null,done:false}})
+      :P.th.map(p=>({p,a:"",files:[]})),
+    title:`Lớp ${S.cls} – ${kind==="tn"?"Bài trắc nghiệm":"Bài thực hành"} KTĐK cuối học kỳ 1, năm học ${P.year}${test?"":" (ôn tập)"}`};
+  $("exT").textContent=E.title;$("exT").title=E.title;
+  view("exam");exDraw();
+  exTick();E.timer=setInterval(()=>{if(E.test&&--E.left<=0){exTick();return exFinish(true)}exTick()},1000);
+}
+function exTick(){if(E.over)return;const t=E.test?Math.max(0,E.left):Math.round((Date.now()-E.started)/1000);
+  $("exTime").textContent=fmt(t);$("exClock").classList.toggle("low",E.test&&E.left<=60)}
+function exItem(it,i){
+  if(E.kind==="tn"){const r=it.r,show=E.over||it.done,pics=r.optImgs&&r.optImgs.length,long=it.opts.some(o=>o.length>34),ok=it.a===r.correct[0];
+    return`<div class="exq" id="exq${i}"><div class="exq-h"><b>Câu ${i+1}</b><span class="pill r">Trắc nghiệm 1 đáp án</span>${show?`<span class="pill ${ok?"ok":"bad"}">${ok?"Đúng":it.a===null?"Chưa làm":"Sai"}</span>`:""}</div>
+      <div class="exq-t">${esc(r.question)}</div>${r.img?`<img class="exq-img" src="${esc(r.img)}" alt="" onerror="this.remove()">`:""}
+      <div class="exo ${long?"long":""}" role="radiogroup" aria-label="Câu ${i+1}">${it.opts.map((o,k)=>{const im=pics?r.optImgs[r.options.indexOf(o)]:"";
+        const c=show?(o===r.correct[0]?"ok":o===it.a?"bad":""):(o===it.a?"on":"");
+        return`<label class="exo-i ${c} ${show?"lock":""}"><input type="radio" name="exr${i}" data-i="${i}" data-k="${k}" ${o===it.a?"checked":""} ${show?"disabled":""}><span class="ltr">${LET[k]}</span>${im?`<img src="${esc(im)}" alt="" onerror="this.remove()">`:""}<span class="txt">${esc(o)}</span></label>`}).join("")}</div>
+      ${show?`<div class="exfb"><div class="vd ${ok?"ok":"bad"}">${ok?"Chính xác.":`${it.a===null?"Em chưa làm câu này.":"Chưa đúng."} Đáp án đúng: ${LET[it.opts.indexOf(r.correct[0])]}. ${esc(r.correct[0])}`}</div>${r.explanation?`<div class="xp"><b>Giải thích.</b> ${esc(r.explanation)}</div>`:""}</div>`:""}</div>`}
+  const p=it.p,acc=p.poem&&E.over?exAcc(it):null;
+  return`<div class="exq" id="exq${i}"><div class="exq-h"><b>Câu ${i+1}</b><span class="pill">Tự luận</span>${p.app?`<span class="pill">${esc(p.app)}</span>`:""}${acc!=null?`<span class="pill ${acc>=p.pass?"ok":"bad"}">Gõ đúng ${acc}%</span>`:""}</div>
+    <p class="ex-intro">${esc(p.intro)}</p>
+    ${p.poem?`<div class="ex-poem"><div class="pt">${esc(p.poem.title)}</div>${p.poem.sub?`<div class="ps">${esc(p.poem.sub)}</div>`:""}<div class="pl">${esc(p.poem.text)}</div><div class="pa">(${esc(p.poem.author)})</div></div>`:""}
+    ${p.slides?`<div class="ex-slides">${p.slides.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}
+    <div class="ex-req"><b>Yêu cầu:</b><ul>${p.tasks.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+    <textarea class="ex-ta" data-i="${i}" maxlength="${EX_MAX_CH}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bài làm câu ${i+1}" placeholder="${p.poem?"Gõ lại bài thơ vào đây, mỗi câu một dòng…":"Nhập câu trả lời tự luận..."}" ${E.over?"disabled":""}>${esc(it.a)}</textarea>
+    <div class="ex-cnt" id="exc${i}">${exCnt(it)}</div>
+    ${E.test?`${E.over?"":`<button class="ex-att" data-att="${i}">${CLIP} Đính kèm tệp</button><input type="file" class="hide" id="exf${i}" data-f="${i}" multiple accept="${EX_ACCEPT}">`}
+      <div class="ex-files" id="exfl${i}">${exFiles(it,i)}</div><p class="ex-note">Tối đa ${EX_MAX_FILES} file với các định dạng office và không quá ${EX_MAX_MB}MB cho mỗi file.</p>`:""}
+    ${E.over&&p.poem?`<div class="ex-lines">${typingStat({r:{text:p.poem.text},a:it.a}).lines.map(l=>`<div class="${l.ok?"y":"n"}">${l.ok?"✓":"✗"} ${esc(l.x)}${!l.ok&&l.got?` <small>— em gõ: “${esc(l.got)}”</small>`:""}</div>`).join("")}</div>`:""}
+    ${E.over&&p.rubric?`<table style="margin-top:14px;max-width:820px"><tr><th>Tiêu chí thầy cô chấm trên máy</th><th>Điểm</th></tr>${p.rubric.map(x=>`<tr><td>${esc(x.t)}</td><td>${num(x.d)}</td></tr>`).join("")}</table>`:""}</div>`;
+}
+function exCnt(it){const n=it.a.length;return`Đã viết <b>${n}</b> ký tự, còn lại ${EX_MAX_CH-n}${it.p.poem&&!E.test&&!E.over?`<span class="acc">Độ chính xác: ${exAcc(it)}%</span>`:""}`}
+function exFiles(it,i){return it.files.map((f,k)=>`<div><span>📄 ${esc(f.name)}</span><small class="st">${Math.max(1,Math.round(f.size/1024))} KB</small>${f.st?`<small class="st ${f.st==="ok"?"ok":f.st==="bad"?"bad":""}">${esc(f.msg)}</small>`:""}${E.over?"":`<button data-rm="${i}|${k}" aria-label="Bỏ tệp ${esc(f.name)}">✕</button>`}</div>`).join("")}
+function exDraw(){
+  $("exMain").innerHTML=`<header class="ex-sec">${E.kind==="tn"?"Trắc nghiệm":"Thực hành"}</header>${E.items.map(exItem).join("")}
+    <footer class="ex-end">${E.over?"":`<button class="ex-b2 sm" data-sub>Nộp bài</button>`}</footer>`;
+  exSide();
+}
+function exSide(){
+  const n=E.items.length,k=E.items.filter(exDone).length,R=E.res,tn=E.kind==="tn";
+  const set=(id,v)=>$(id).textContent=v;
+  if(!E.over){set("exK1","Thời gian làm bài:");set("exV1",E.test?HK1_MIN[E.kind]+" phút":"Không giới hạn");set("exK2","Số câu đã trả lời:");set("exV2",`${k}/${n}`);
+    set("exTl",E.test?"Thời gian còn lại:":"Thời gian đã làm:");set("exB1","Đóng");set("exB2","Nộp bài");
+    $("exLg").innerHTML=`<span class="a">Trả lời</span><span>Chưa trả lời</span>`;$("exClock").classList.remove("res")}
+  else{if(tn){set("exK1","Số câu đúng:");set("exV1",`${R.score}/${R.total}`);set("exK2","Điểm:");set("exV2",`${num(R.p10)}/10`);set("exTime",`${num(R.p10)} điểm`)}
+    else{set("exK1","Số câu đã làm:");set("exV1",`${k}/${n}`);set("exK2",R.total?"Độ chính xác gõ:":"Chấm điểm:");set("exV2",R.total?R.pct+"%":"Thầy cô chấm");set("exTime",E.test?"Đã nộp":"Đã xong")}
+    set("exTl","Kết quả:");set("exB1","Về trang chủ");set("exB2","Làm lại");$("exClock").classList.remove("low");$("exClock").classList.add("res");
+    $("exLg").innerHTML=tn?`<span class="o">Đúng</span><span class="x">Sai / chưa làm</span>`:`<span class="a">Đã làm</span><span>Chưa làm</span>`}
+  $("exGrid").innerHTML=E.items.map((it,i)=>{let v="_",c="";
+    if(tn){if(it.a!==null)v=LET[it.opts.indexOf(it.a)];if(E.over||it.done)c=it.a===it.r.correct[0]?"ok":"bad";else if(it.a!==null)c="a"}
+    else if(exDone(it)){v="✓";c="a"}
+    return`<button class="${c}" data-go="${i}" aria-label="Câu ${i+1}">${i+1}:${v}</button>`}).join("");
+}
+$("exGrid").onclick=e=>{const b=e.target.closest("[data-go]");if(b){const q=$("exq"+b.dataset.go);q.scrollIntoView({behavior:"smooth",block:"start"});const f=q.querySelector("input:checked,input,textarea");if(f)f.focus({preventScroll:true})}};
+$("exMain").addEventListener("change",e=>{const t=e.target;
+  if(t.type==="radio"&&!E.over){const i=+t.dataset.i,it=E.items[i];if(it.done)return;it.a=it.opts[+t.dataset.k];
+    if(E.test)$("exq"+i).querySelectorAll(".exo-i").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
+    else{it.done=true;$("exq"+i).outerHTML=exItem(it,i)}
+    exSide()}
+  else if(t.dataset.f!=null){exAddFiles(+t.dataset.f,[...t.files]);t.value=""}
+});
+$("exMain").addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("ex-ta")||E.over)return;
+  const i=+t.dataset.i,it=E.items[i],was=exDone(it);it.a=t.value;$("exc"+i).innerHTML=exCnt(it);if(was!==exDone(it))exSide()});
+$("exMain").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.att!=null)$("exf"+b.dataset.att).click();
+  else if(b.dataset.rm){const[i,k]=b.dataset.rm.split("|").map(Number);E.items[i].files.splice(k,1);$("exfl"+i).innerHTML=exFiles(E.items[i],i);exSide()}
+  else if(b.hasAttribute("data-sub"))exAsk();
+});
+function exAddFiles(i,list){const it=E.items[i],bad=[];
+  for(const f of list){
+    if(it.files.length>=EX_MAX_FILES){bad.push(`Chỉ được đính kèm tối đa ${EX_MAX_FILES} tệp.`);break}
+    if(!EX_EXT.test(f.name))bad.push(`“${f.name}” không phải tệp Word, PowerPoint hay Excel.`);
+    else if(f.size>EX_MAX_MB*1048576)bad.push(`“${f.name}” lớn hơn ${EX_MAX_MB}MB.`);
+    else if(!it.files.some(x=>x.name===f.name&&x.size===f.size))it.files.push({file:f,name:f.name,size:f.size,type:f.type})}
+  $("exfl"+i).innerHTML=exFiles(it,i);exSide();
+  if(bad.length)modal(`<h2>Chưa đính kèm được</h2><ul>${bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`);
+}
+function exAsk(){
+  const left=E.items.filter(it=>!exDone(it)).length;
+  modal(`<h2>Nộp bài?</h2><p>${left?`Em còn <b>${left} câu chưa trả lời</b>.`:"Em đã trả lời hết các câu."}</p>
+    ${E.test?`<p class="mute">Thời gian còn lại: ${fmt(Math.max(0,E.left))}. Sau khi nộp sẽ không sửa được nữa.</p>`:""}`,
+    `<button class="btn or lg" id="mok">Nộp bài</button>`,"Làm tiếp");
+  $("mok").onclick=()=>{closeModal();exFinish()};
+}
+$("exB2").onclick=()=>E.over?exStart(E.lv,E.kind,E.mode):exAsk();
+$("exB1").onclick=()=>{if(E.over||confirm("Thoát bài làm? Bài chưa nộp sẽ không được lưu.")){clearInterval(E.timer);E.over=true;view("home")}};
+function exFinish(auto){
+  if(E.over)return;clearInterval(E.timer);closeModal();E.over=true;
+  let secs=Math.round((Date.now()-E.started)/1000);if(E.test)secs=Math.min(secs,HK1_MIN[E.kind]*60);
+  const h={name:S.name.trim(),cls:S.cls,lv:E.lv,title:E.title,date:new Date().toLocaleString("vi-VN")};let rec=true;
+  if(E.kind==="tn"){E.items.forEach(it=>it.done=true);
+    h.total=E.items.length;h.score=E.items.filter(it=>it.a===it.r.correct[0]).length;h.pct=h.total?Math.round(h.score/h.total*100):0;
+    h.mode=E.test?"Kiểm tra":"Ôn luyện";h.p10=h.total?Math.round(h.score/h.total*1000)/100:0;
+    if(E.test){h.pts=h.p10;h.max=10;h.secs=secs}}
+  else{const P=E.items.filter(it=>it.p.poem),acc=P.map(exAcc);
+    h.mode=E.test?"Thực hành":"Luyện gõ";h.total=P.length;h.score=P.filter((it,k)=>acc[k]>=it.p.pass).length;h.pct=acc.length?Math.round(acc.reduce((a,b)=>a+b,0)/acc.length):0;
+    rec=P.length>0; // bài PowerPoint: thầy cô chấm, không đưa vào xếp hạng
+    if(E.test)exSend(h)}
+  E.res={...h,secs,auto};
+  if(rec){const s={...h};delete s.p10;HIST.unshift(s);saveHist();saveResult(s)}
+  exDraw();$("exMain").scrollTop=0;scrollTo(0,0);
+  const R=E.res,msg=R.pct===100?"Xuất sắc!":R.pct>=80?"Rất tốt.":R.pct>=50?"Khá. Xem lại các câu sai để ôn thêm.":"Cần cố gắng thêm. Em hãy xem lại từng câu.";
+  modal(`<span class="kick">${auto?"Hết giờ – bài đã tự nộp":E.test?"Đã nộp bài":"Đã xong"}</span><h2 style="margin-top:4px">${E.kind==="tn"?"Bài trắc nghiệm":"Bài thực hành"}</h2>
+    ${E.kind==="tn"?`<div class="score" style="margin-top:12px"><div class="big">${num(R.p10)}<small> / 10 điểm</small></div><div><b>${msg}</b><div class="mute">${R.score}/${R.total} câu đúng · ${fmt(R.secs)}</div></div></div>`
+    :`<p>${R.total?`Độ chính xác bài gõ: <b>${R.pct}%</b> (${R.score}/${R.total} bài đạt từ ${E.items[0].p.pass||90}%). `:""}${E.test?"Bài làm và tệp đính kèm đã được gửi cho thầy cô chấm. Em xem trạng thái gửi tệp ở từng câu.":"Em xem lại từng dòng gõ sai bên dưới bài thơ."}</p>`}`,
+    "","Xem lại bài làm");
+}
+async function exPost(o){try{const r=await withTimeout(fetch(APPS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}),60000);
+  if(!r)return null;const j=await r.json();return j&&j.ok?j:null}catch(e){return null}}
+const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(f)});
+async function exSend(h){ // gửi bài thực hành + tệp lên Google Sheet / Drive (Code.gs)
+  const ex=E,who={name:h.name,cls:h.cls,lv:h.lv,title:h.title};
+  exPost({action:"practice",...who,answers:ex.items.map((it,i)=>({cau:i+1,de:it.p.de,bai:it.p.poem?it.p.poem.title:it.p.app,text:it.a,acc:it.p.poem?exAcc(it):"",files:it.files.map(f=>f.name).join(", ")}))});
+  for(const[i,it]of ex.items.entries())for(const f of it.files){
+    f.st="wait";f.msg="Đang gửi…";if(E===ex)$("exfl"+i).innerHTML=exFiles(it,i);
+    let j=null;try{j=await exPost({action:"upload",...who,cau:i+1,fileName:f.name,mime:f.type||"application/octet-stream",data:await toB64(f.file)})}catch(e){}
+    f.st=j?"ok":"bad";f.msg=j?"Đã gửi":"Chưa gửi được – em báo thầy cô";if(E===ex&&$("exfl"+i))$("exfl"+i).innerHTML=exFiles(it,i)}
+}
+
 /* ===== LỊCH SỬ & XẾP HẠNG ===== */
 function showHist(){
   const list=nameOk()?HIST.filter(h=>h.name.trim().toLowerCase()===S.name.trim().toLowerCase()):HIST;
   $("histBox").innerHTML=`<h1>Lịch sử bài làm</h1><p class="sub">${nameOk()?`Bài làm của ${esc(S.name.trim())} trên máy này`:"Tất cả bài làm trên máy này. Chọn tên ở trang Làm bài để lọc."}</p>
-  <div class="box" style="overflow-x:auto">${list.length?`<table><tr><th>Bài</th><th>Kết quả</th><th>Ngày</th></tr>${list.slice(0,60).map(h=>`<tr><td>${esc(h.title)}<br><small>${esc(h.name)} · ${esc(h.cls)} · ${esc(h.mode)}</small></td><td><b>${h.score}/${h.total}</b>${h.pts!=null?`<br><small>${num(h.pts)}/5 điểm</small>`:""}</td><td><small>${esc(h.date)}</small></td></tr>`).join("")}</table>`:'<p class="mute" style="margin:0">Chưa có bài làm nào.</p>'}
+  <div class="box" style="overflow-x:auto">${list.length?`<table><tr><th>Bài</th><th>Kết quả</th><th>Ngày</th></tr>${list.slice(0,60).map(h=>`<tr><td>${esc(h.title)}<br><small>${esc(h.name)} · ${esc(h.cls)} · ${esc(h.mode)}</small></td><td><b>${h.score}/${h.total}</b>${h.pts!=null?`<br><small>${num(h.pts)}/${h.max||5} điểm</small>`:""}</td><td><small>${esc(h.date)}</small></td></tr>`).join("")}</table>`:'<p class="mute" style="margin:0">Chưa có bài làm nào.</p>'}
   ${HIST.length?`<div class="acts"><button class="btn" id="hc">Xoá lịch sử trên máy này</button></div>`:""}</div>`;
   view("hist");
   if($("hc"))$("hc").onclick=()=>{if(confirm("Xoá toàn bộ lịch sử bài làm trên máy này?")){HIST=[];saveHist();showHist()}};
@@ -764,7 +1041,7 @@ function sideInfo(){
   $("badgeHint").textContent=n?`Đã mở ${e.filter(Boolean).length}/${BADGES.length} huy hiệu.`:"Làm bài để mở khoá huy hiệu.";
   if(!n){$("sideRes").textContent=nameOk()?"Em chưa làm bài nào.":"Chọn tên để xem kết quả của em.";return}
   const avg=Math.round(list.reduce((a,h)=>a+h.pct,0)/n),ex=list.filter(h=>h.pts!=null);
-  $("sideRes").textContent=`${n} bài đã làm · trung bình ${avg}%`+(ex.length?` · thi thử cao nhất ${num(Math.max(...ex.map(h=>h.pts)))}/5`:"");
+  $("sideRes").textContent=`${n} bài đã làm · trung bình ${avg}%`+(ex.length?` · thi thử cao nhất ${num(Math.max(...ex.map(h=>Math.round(h.pts*10/(h.max||5)*100)/100)))}/10`:"");
 }
 /* ===== CÔNG CỤ HỖ TRỢ ===== */
 const TIPS=["Ngồi thẳng lưng, mắt cách màn hình khoảng 50–80 cm.","Cứ 20 phút nhìn máy tính, em nhìn xa 20 giây cho mắt nghỉ.","Không chia sẻ mật khẩu, địa chỉ nhà, số điện thoại lên mạng.","Đặt hai ngón trỏ lên phím có gờ F và J trước khi gõ.","Lưu bài đúng tên: KTĐK-Ho Ten lop 3.1, đúng ổ đĩa thầy cô dặn.","Backspace xoá chữ bên trái con trỏ, Delete xoá chữ bên phải."];
