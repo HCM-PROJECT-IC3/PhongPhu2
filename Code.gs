@@ -9,11 +9,15 @@
  *   1) Chạy hàm caiMatKhau() một lần (đổi MAT_KHAU_MOI bên dưới trước) để đặt mật khẩu nạp dữ liệu.
  *   2) Triển khai > Quản lý bản triển khai > Sửa (bút chì) > Phiên bản: Mới > Triển khai
  *      (Thực thi với tư cách: Tôi; Ai có quyền truy cập: Bất kỳ ai). Giữ nguyên URL /exec cũ.
- *   3) Mở nhap-du-lieu.html, nhập mật khẩu ở mục Google Sheet, bấm nạp.
+ *   3) Mở nhap-du-lieu.html, nhập mật khẩu, bấm "Cập nhật danh sách học sinh".
+ *      Apps Script ghi sheet "HocSinh" VÀ tự đồng bộ sang Firebase (tn_roster) – không cần mở luật Firestore.
+ *      (Cần tệp appsscript.json trong dự án Apps Script có quyền datastore – xem appsscript.json cạnh tệp này.)
+ *   Sửa tay sheet "HocSinh" xong? Chạy hàm dongBoFirebase() trong trình soạn Apps Script để đẩy sang Firebase.
  */
 const TEN_SHEET = 'KetQua';
 const COT = ['Thời gian', 'Họ tên', 'Lớp', 'Cấp độ', 'Bài', 'Chế độ', 'Điểm', 'Tổng câu', '%', 'Điểm TN (/5)', 'Thời gian làm (giây)'];
 const SH_BANK = 'NganHang', SH_DE = 'DeThi_HK1', SH_HS = 'HocSinh';
+const FB_PROJECT = 'datapp2'; // mã dự án Firebase
 const O_MAX = 45000; // mỗi ô Google Sheet chứa tối đa 50.000 kí tự
 
 function caiMatKhau() {
@@ -118,27 +122,73 @@ function import_(h) {
       }
     }
     if (h.roster) {
-      const sh = sheetOf_(SH_HS); sh.clear();
-      const rows = [['Lớp', 'STT', 'Họ tên']];
-      Object.keys(h.roster).forEach(c => h.roster[c].forEach((n, i) => rows.push([c, i + 1, String(n).slice(0, 60)])));
-      sh.getRange(1, 1, rows.length, 3).setValues(rows); sh.setFrozenRows(1);
-      out.students = rows.length - 1;
+      const roster = cleanRoster_(h.roster);
+      writeRoster_(roster);
+      out.students = Object.keys(roster).reduce((a, c) => a + roster[c].length, 0);
+      out.classes = Object.keys(roster).length;
+      out.firebase = syncFirestore_(roster);
     }
     return Object.assign({ ok: true }, out);
   } finally { lock.releaseLock(); }
 }
 
+// ===== Danh sách học sinh: sheet "HocSinh" + Firebase tn_roster (CHỈ họ tên + lớp) =====
+function cleanRoster_(r) {
+  const out = {};
+  Object.keys(r || {}).forEach(c => {
+    const cls = String(c).trim();
+    if (!/^\d\.\d{1,2}$/.test(cls) || !Array.isArray(r[c])) return;
+    // không nhận chuỗi có dãy số dài (mã định danh, SĐT) hay ngày sinh
+    out[cls] = r[c].map(n => String(n).replace(/\s+/g, ' ').trim().slice(0, 60)).filter(n => n && !/\d{5,}|\d\/\d/.test(n));
+  });
+  return out;
+}
+function writeRoster_(roster) {
+  const sh = sheetOf_(SH_HS); sh.clear();
+  const rows = [['Lớp', 'STT', 'Họ tên']];
+  Object.keys(roster).forEach(c => roster[c].forEach((n, i) => rows.push([c, i + 1, n])));
+  sh.getRange(1, 1, rows.length, 1).setNumberFormat('@'); // giữ "3.10" là chữ, không thành số 3.1
+  sh.getRange(1, 1, rows.length, 3).setValues(rows); sh.setFrozenRows(1);
+}
+function readRoster_() {
+  const sh = ss_().getSheetByName(SH_HS); const out = {};
+  if (!sh) return out;
+  sh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const c = String(r[0]).trim(); if (!c || !r[2]) return;
+    (out[c] = out[c] || []).push([Number(r[1]) || 0, String(r[2])]);
+  });
+  Object.keys(out).forEach(c => { out[c] = out[c].sort((a, b) => a[0] - b[0]).map(x => x[1]); });
+  return out;
+}
+// Ghi tn_roster bằng quyền của chủ Apps Script (không phụ thuộc luật Firestore). Xoá lớp không còn trong danh sách.
+function syncFirestore_(roster) {
+  try {
+    const base = 'https://firestore.googleapis.com/v1/projects/' + FB_PROJECT + '/databases/(default)/documents/tn_roster';
+    const head = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    const now = new Date().toISOString(), reqs = [];
+    Object.keys(roster).forEach(c => reqs.push({
+      url: base + '/' + encodeURIComponent(c), method: 'patch', contentType: 'application/json', headers: head, muteHttpExceptions: true,
+      payload: JSON.stringify({ fields: { names: { arrayValue: { values: roster[c].map(n => ({ stringValue: n })) } }, updated: { stringValue: now } } })
+    }));
+    const list = JSON.parse(UrlFetchApp.fetch(base + '?pageSize=300&mask.fieldPaths=updated', { headers: head, muteHttpExceptions: true }).getContentText() || '{}');
+    (list.documents || []).map(d => decodeURIComponent(d.name.split('/').pop())).filter(c => !roster[c])
+      .forEach(c => reqs.push({ url: base + '/' + encodeURIComponent(c), method: 'delete', headers: head, muteHttpExceptions: true }));
+    const bad = UrlFetchApp.fetchAll(reqs).map((r, i) => r.getResponseCode() < 300 ? '' : reqs[i].url.split('/').pop() + ': ' + r.getContentText().slice(0, 120)).filter(String);
+    return bad.length ? 'Lỗi ' + bad.length + ' lớp – ' + bad[0] : 'Đã đồng bộ ' + Object.keys(roster).length + ' lớp';
+  } catch (err) { return 'Chưa đồng bộ được: ' + err; }
+}
+// Chạy tay trong trình soạn Apps Script sau khi sửa sheet "HocSinh".
+function dongBoFirebase() { Logger.log(syncFirestore_(readRoster_())); }
+
 // ===== Đọc =====
 // ?action=top[&cls=3.1]   -> 8 bạn có điểm trung bình cao nhất (lọc theo lớp nếu có)
-// ?action=roster&cls=3.1  -> { names: [...] }
+// ?action=roster&cls=3.1  -> { names: [...] }     ?action=roster -> { classes, roster } (mọi lớp)
 // ?action=bank&lv=HK1_K3  -> { version, groups, questions }
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'roster') {
-    const sh = ss_().getSheetByName(SH_HS); if (!sh) return json_({ names: [] });
-    const names = sh.getDataRange().getValues().slice(1).filter(r => String(r[0]) === p.cls)
-      .sort((a, b) => a[1] - b[1]).map(r => String(r[2]));
-    return json_({ names });
+    const all = readRoster_();
+    return json_(p.cls ? { names: all[p.cls] || [] } : { classes: Object.keys(all), roster: all });
   }
   if (p.action === 'bank') {
     const sh = ss_().getSheetByName(SH_BANK); if (!sh) return json_({});

@@ -1,0 +1,5 @@
+# Danh sách gốc từ trường có mã định danh, ngày sinh, SĐT – KHÔNG đưa lên git
+DS lop/
+*.xlsx
+*.xls
+~$*

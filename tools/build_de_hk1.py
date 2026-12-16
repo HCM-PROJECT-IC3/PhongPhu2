@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Tạo de-hk1.js (đề KTĐK cuối HK1 lớp 3–5 + danh sách học sinh) cho tinhoc-nhi.html.
 
-Chạy:  python tools/build_de_hk1.py [roster.json]
+Chạy:  python tools/build_de_hk1.py [roster.json | thư-mục-Excel ...]
 - roster.json: {"3.1": ["Họ tên", ...], ...}  (CHỈ họ tên + lớp, KHÔNG đưa số định danh / mật khẩu vào đây)
-- Nếu không truyền roster.json, giữ nguyên danh sách đang có trong de-hk1.js.
+- thư mục Excel (vd. "DS lop"): mỗi tệp .xlsx là danh sách một lớp xuất từ phần mềm quản lí trường
+  (dòng tiêu đề "DANH SÁCH HỌC SINH LỚP 3.10", bảng có cột "Họ tên" và "Trạng thái").
+  Chỉ lấy HỌ TÊN; bỏ học sinh có trạng thái "Chuyển đi…". Lớp trong Excel thay lớp cùng tên đang có,
+  các lớp khác giữ nguyên. Cần: pip install openpyxl
+- Nếu không truyền gì, giữ nguyên danh sách đang có trong de-hk1.js.
 Sửa câu hỏi ngay trong file này rồi chạy lại, sau đó mở nhap-du-lieu.html để nạp lên Firebase + Google Sheet.
 """
 import json, os, re, sys, datetime
@@ -227,15 +231,49 @@ def build_level(k):
             groups.append({"kind": "lesson", "title": "Luyện gõ: %s (Đề %d)" % (t, d), "qids": [qid]})
     return {"name": "Đề KT cuối HK1 – Khối %d" % k, "questions": qs, "groups": groups}
 
+def cls_key(c):
+    return tuple(int(x) for x in c.split(".") if x.isdigit())
+
+def roster_from_excel(folder):
+    """Đọc mọi tệp .xlsx trong thư mục (kể cả thư mục con). CHỈ trả về {lớp: [họ tên]}."""
+    import glob, openpyxl
+    out = {}
+    for f in sorted(glob.glob(os.path.join(folder, "**", "*.xlsx"), recursive=True)):
+        if os.path.basename(f).startswith("~$"): continue
+        rows = list(openpyxl.load_workbook(f, data_only=True).worksheets[0].iter_rows(values_only=True))
+        title = next((str(r[0]) for r in rows if r and r[0] and "LỚP" in str(r[0]).upper()), os.path.basename(f))
+        m = re.search(r"(\d)\s*\.+\s*(\d+)", title) or re.search(r"(\d)\s*\.+\s*(\d+)", os.path.basename(f))
+        if not m: print("  Bỏ qua (không rõ lớp):", f); continue
+        cls = "%s.%d" % (m.group(1), int(m.group(2)))
+        h = next((i for i, r in enumerate(rows) if r and any(str(x or "").strip() == "Họ tên" for x in r)), None)
+        if h is None: print("  Bỏ qua (không có cột Họ tên):", f); continue
+        hd = [str(x or "").strip() for x in rows[h]]
+        ci, si = hd.index("Họ tên"), (hd.index("Trạng thái") if "Trạng thái" in hd else None)
+        names = [re.sub(r"\s+", " ", str(r[ci])).strip() for r in rows[h + 1:]
+                 if len(r) > ci and r[ci] and not (si is not None and str(r[si] or "").strip().lower().startswith("chuyển đi"))]
+        cnt = {n: names.count(n) for n in names}; k = {}; res = []
+        for n in names:  # trùng tên trong lớp: thêm (1), (2)
+            if cnt[n] > 1: k[n] = k.get(n, 0) + 1; res.append("%s (%d)" % (n, k[n]))
+            else: res.append(n)
+        out[cls] = res
+    return out
+
 def main():
     try: sys.stdout.reconfigure(encoding="utf-8")
     except Exception: pass
-    roster = None
-    if len(sys.argv) > 1:
-        roster = json.load(open(sys.argv[1], encoding="utf-8"))
-    elif os.path.exists(OUT):
+    roster = {}
+    if os.path.exists(OUT):
         m = re.search(r"/\*ROSTER\*/(\{.*?\})/\*END\*/", open(OUT, encoding="utf-8").read(), re.S)
         roster = json.loads(m.group(1)) if m else {}
+    for arg in sys.argv[1:]:
+        if os.path.isdir(arg):
+            new = roster_from_excel(arg)
+            for c in sorted(new, key=cls_key):
+                print("  Lớp %-5s %2d học sinh%s" % (c, len(new[c]), " (mới)" if c not in roster else ""))
+            roster.update(new)
+        else:
+            roster = json.load(open(arg, encoding="utf-8"))
+    roster = dict(sorted(roster.items(), key=lambda x: cls_key(x[0])))
     # bảo vệ: danh sách chỉ được có họ tên (chuỗi), không có số
     for c, names in roster.items():
         assert all(isinstance(n, str) and not re.search(r"\d{6,}", n) for n in names), c

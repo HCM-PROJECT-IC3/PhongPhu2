@@ -16,6 +16,8 @@ service cloud.firestore {
 
     // Danh sách học sinh theo lớp: CHỈ có họ tên (tn_roster/3.1 = { names: [...] }).
     // Không bao giờ đưa số định danh / mật khẩu / ngày sinh lên đây.
+    // Trang làm bài đọc CẢ bộ sưu tập (list) để lấy danh sách lớp, nên cần "allow read".
+    // Ghi: Apps Script (Code.gs) ghi bằng quyền chủ dự án nên KHÔNG cần mở "write" ở đây.
     match /tn_roster/{cls} {
       allow read: if true;
       allow write: if false;
