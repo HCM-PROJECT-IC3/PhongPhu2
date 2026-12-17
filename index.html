@@ -337,6 +337,16 @@ body.exam .qbar-in,body.exam .qwrap,body.exam .qnav-in{max-width:none}
 .ex-ta{width:100%;min-height:180px;border:1px solid var(--xline);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.6;resize:vertical;background:var(--xcard);color:var(--xink);font-family:inherit}
 .ex-ta:focus{outline:none;border-color:var(--xblue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .ex-ta:disabled{opacity:.85}
+/* Thực hành: đề bên trái – ô gõ bên phải, vừa nhìn vừa gõ, không cần lăn chuột */
+.exq.th{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start}
+.exq.th .exq-h{grid-column:1/-1;margin:0}
+.ex-src{position:sticky;top:0;max-height:calc(100vh - 210px);overflow:auto;border:1px solid var(--xline);border-radius:14px;padding:14px 18px;background:var(--xcard);user-select:none;-webkit-user-select:none}
+.ex-src .ex-poem{padding-left:8px;margin-bottom:8px}.ex-src .ex-poem .pa{padding-left:40px}
+.ex-work{position:sticky;top:0;display:flex;flex-direction:column}
+.exq.th .ex-ta{min-height:calc(100vh - 330px);font-family:"Times New Roman",Times,"Noto Serif",serif;font-size:clamp(19px,1.4vw,23px);line-height:1.75}
+.ex-warn{display:none;background:#fdecec;color:#c4320a;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin-top:8px}.ex-warn.on{display:block}
+.ex-pts{margin-top:14px;max-width:820px}.ex-pts td:last-child{white-space:nowrap;font-weight:700}
+@media(max-width:1100px){.exq.th{grid-template-columns:1fr}.ex-src,.ex-work{position:static;max-height:none}.exq.th .ex-ta{min-height:220px}}
 .ex-cnt{font-size:14px;margin:8px 0 14px;color:var(--xmute)}.ex-cnt b{color:var(--xblue)}.ex-cnt .acc{margin-left:10px;font-weight:700;color:var(--xink)}
 .ex-att{display:inline-flex;align-items:center;gap:8px;border:1px dashed #6f9cf0;background:#eef4ff;color:var(--xblue);border-radius:10px;padding:8px 18px;font-weight:700;font-size:16px}
 :root[data-theme=dark] .ex-att{background:#1b3358}
@@ -697,7 +707,7 @@ function begin(lv,gi,mode){
     modal(`<h2>Vào phòng thi</h2><p class="mute" style="margin:4px 0 14px">${esc(exam.subject)} · Năm học ${esc(exam.year)}</p>
       <table><tr><td>Thí sinh</td><td><b>${esc(S.name.trim())}</b></td></tr><tr><td>Lớp</td><td><b>${esc(S.cls)}</b></td></tr>
       <tr><td>Phần I – Trắc nghiệm</td><td>${g.qids.length} câu × ${num(exam.perQ)} điểm</td></tr><tr><td>Thời gian</td><td>${g.minutes||35} phút, hết giờ tự nộp bài</td></tr>
-      <tr><td>Phần II – Thực hành</td><td>Xem đề trong phòng thi, làm trên máy, thầy cô chấm</td></tr></table>`,
+      <tr><td>Phần II – Thực hành (5 điểm)</td><td>Xem đề trong phòng thi, làm trên máy, thầy cô chấm</td></tr></table>`,
       `<button class="btn or lg" id="mgo">Bắt đầu làm bài</button>`);
     $("mgo").onclick=()=>{closeModal();start(lv,gi,mode)};return}
   start(lv,gi,mode);
@@ -894,7 +904,7 @@ function exBegin(kind,mode){
     <table><tr><td>Thí sinh</td><td><b>${esc(S.name.trim())}</b></td></tr><tr><td>Lớp</td><td><b>${esc(S.cls)}</b></td></tr>
     <tr><td>Số câu</td><td>${n} câu ${kind==="tn"?"trắc nghiệm, mỗi câu 1 đáp án":"tự luận"}</td></tr>
     <tr><td>Thời gian</td><td>${HK1_MIN[kind]} phút, hết giờ tự nộp bài</td></tr>
-    <tr><td>Chấm điểm</td><td>${kind==="tn"?"Thang điểm 10, xem kết quả ngay khi nộp":P.th.some(p=>p.poem)?"Máy chấm độ chính xác bài gõ, thầy cô chấm tệp đính kèm":"Thầy cô chấm bài và tệp đính kèm"}</td></tr></table>`,
+    <tr><td>Chấm điểm</td><td>${kind==="tn"?`5 điểm (${n} câu), xem kết quả ngay khi nộp`:P.th.some(p=>p.poem)?"5 điểm: máy chấm phần gõ bài thơ, thầy cô chấm tệp đính kèm. Không được dán bài có sẵn.":"5 điểm: thầy cô chấm bài và tệp đính kèm"}</td></tr></table>`,
     `<button class="btn or lg" id="mgo">Bắt đầu làm bài</button>`);
   $("mgo").onclick=()=>{closeModal();exStart(lv,kind,mode)};
 }
@@ -929,19 +939,43 @@ function exItem(it,i){
         const c=show?(o===r.correct[0]?"ok":o===it.a?"bad":""):(o===it.a?"on":"");
         return`<label class="exo-i ${c} ${show?"lock":""}"><input type="radio" name="exr${i}" data-i="${i}" data-k="${k}" ${o===it.a?"checked":""} ${show?"disabled":""}><span class="ltr">${LET[k]}</span>${im?`<img src="${esc(im)}" alt="" onerror="this.remove()">`:""}<span class="txt">${esc(o)}</span></label>`}).join("")}</div>
       ${show?`<div class="exfb"><div class="vd ${ok?"ok":"bad"}">${ok?"Chính xác.":`${it.a===null?"Em chưa làm câu này.":"Chưa đúng."} Đáp án đúng: ${LET[it.opts.indexOf(r.correct[0])]}. ${esc(r.correct[0])}`}</div>${r.explanation?`<div class="xp"><b>Giải thích.</b> ${esc(r.explanation)}</div>`:""}</div>`:""}</div>`}
-  const p=it.p,acc=p.poem&&E.over?exAcc(it):null;
-  return`<div class="exq" id="exq${i}"><div class="exq-h"><b>Câu ${i+1}</b><span class="pill">Tự luận</span>${p.app?`<span class="pill">${esc(p.app)}</span>`:""}${acc!=null?`<span class="pill ${acc>=p.pass?"ok":"bad"}">Gõ đúng ${acc}%</span>`:""}</div>
+  const p=it.p,acc=p.poem&&E.over?exAcc(it):null,sc=E.over?exScore(it):null;
+  return`<div class="exq th" id="exq${i}"><div class="exq-h"><b>Câu ${i+1}</b><span class="pill">Tự luận</span>${p.app?`<span class="pill">${esc(p.app)}</span>`:""}${acc!=null?`<span class="pill ${acc>=p.pass?"ok":"bad"}">Gõ đúng ${acc}%</span>`:""}${sc&&sc.auto?`<span class="pill ok">Máy chấm ${num(sc.got)}/${num(sc.auto)} điểm</span>`:""}</div>
+    <div class="ex-src" aria-label="Đề bài câu ${i+1}">
     <p class="ex-intro">${esc(p.intro)}</p>
     ${p.poem?`<div class="ex-poem"><div class="pt">${esc(p.poem.title)}</div>${p.poem.sub?`<div class="ps">${esc(p.poem.sub)}</div>`:""}<div class="pl">${esc(p.poem.text)}</div><div class="pa">(${esc(p.poem.author)})</div></div>`:""}
     ${p.slides?`<div class="ex-slides">${p.slides.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}
     <div class="ex-req"><b>Yêu cầu:</b><ul>${p.tasks.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
-    <textarea class="ex-ta" data-i="${i}" maxlength="${EX_MAX_CH}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bài làm câu ${i+1}" placeholder="${p.poem?"Gõ lại bài thơ vào đây, mỗi câu một dòng…":"Nhập câu trả lời tự luận..."}" ${E.over?"disabled":""}>${esc(it.a)}</textarea>
+    ${p.rubric?`<div class="ex-req"><b>Thang điểm (5 điểm):</b><ul>${p.rubric.map(x=>`<li>${esc(x.t)}: ${num(x.d)} điểm</li>`).join("")}</ul></div>`:""}
+    </div><div class="ex-work">
+    <textarea class="ex-ta" data-i="${i}" maxlength="${EX_MAX_CH}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bài làm câu ${i+1}" placeholder="${p.poem?"Vừa nhìn bài thơ bên trái vừa gõ lại vào đây, mỗi câu một dòng…":"Nhập câu trả lời tự luận..."}" ${E.over?"disabled":""}>${esc(it.a)}</textarea>
+    <div class="ex-warn" id="exw${i}">Không được dán (Ctrl+V) bài có sẵn. Em hãy tự gõ từng chữ.</div>
     <div class="ex-cnt" id="exc${i}">${exCnt(it)}</div>
     ${E.test?`${E.over?"":`<button class="ex-att" data-att="${i}">${CLIP} Đính kèm tệp</button><input type="file" class="hide" id="exf${i}" data-f="${i}" multiple accept="${EX_ACCEPT}">`}
       <div class="ex-files" id="exfl${i}">${exFiles(it,i)}</div><p class="ex-note">Tối đa ${EX_MAX_FILES} file với các định dạng office và không quá ${EX_MAX_MB}MB cho mỗi file.</p>`:""}
     ${E.over&&p.poem?`<div class="ex-lines">${typingStat({r:{text:p.poem.text},a:it.a}).lines.map(l=>`<div class="${l.ok?"y":"n"}">${l.ok?"✓":"✗"} ${esc(l.x)}${!l.ok&&l.got?` <small>— em gõ: “${esc(l.got)}”</small>`:""}</div>`).join("")}</div>`:""}
-    ${E.over&&p.rubric?`<table style="margin-top:14px;max-width:820px"><tr><th>Tiêu chí thầy cô chấm trên máy</th><th>Điểm</th></tr>${p.rubric.map(x=>`<tr><td>${esc(x.t)}</td><td>${num(x.d)}</td></tr>`).join("")}</table>`:""}</div>`;
+    ${sc&&p.rubric?`<table class="ex-pts"><tr><th>Tiêu chí</th><th>Điểm</th></tr>${sc.rows.map(x=>`<tr><td>${esc(x.t)}</td><td>${x.got==null?`Thầy cô chấm (${num(x.d)})`:`${num(x.got)} / ${num(x.d)}`}</td></tr>`).join("")}
+      <tr><td><b>Cộng</b></td><td>${sc.auto===5?`${num(sc.got)} / 5`:`${num(sc.got)} + thầy cô chấm ${num(5-sc.auto)} điểm`}</td></tr></table>`:""}
+    </div></div>`;
 }
+/* Chấm câu thực hành (thang 5 điểm theo rubric của đề).
+   Bài gõ thơ: "nhập nội dung" = điểm × độ chính xác; "chính tả, xuống dòng" = điểm × tỉ lệ dòng gõ đúng hoàn toàn.
+   Tiêu chí còn lại (lưu tệp, chèn ảnh, PowerPoint…) thầy cô chấm trên tệp đính kèm. */
+const q25=x=>Math.round(x*4)/4;
+function exScore(it){const p=it.p,R=p.rubric||[{t:"Bài làm",d:5}];let st=null;
+  if(p.poem)st=typingStat({r:{text:p.poem.text},a:it.a});
+  const rows=R.map((x,k)=>{let got=null;
+    if(st&&k===0)got=q25(x.d*st.acc/100);
+    else if(st&&/chính tả/i.test(x.t)&&/xuống dòng/i.test(x.t))got=q25(x.d*st.lines.filter(l=>l.ok).length/(st.lines.length||1));
+    return{t:x.t,d:x.d,got}});
+  const auto=rows.filter(x=>x.got!=null).reduce((a,x)=>a+x.d,0),got=rows.reduce((a,x)=>a+(x.got||0),0);
+  return{rows,auto,got:Math.round(got*100)/100}}
+// Chống chép văn mẫu: không cho dán / kéo thả vào ô bài làm, không cho sao chép đề.
+const exBlock=e=>{if(!E||E.kind!=="th"||E.over)return;const t=e.target.closest&&e.target.closest(".ex-ta,.ex-src");if(!t)return;
+  e.preventDefault();if(t.classList.contains("ex-ta")&&(e.type==="paste"||e.type==="drop")){const i=+t.dataset.i;E.paste=(E.paste||0)+1;
+    const w=$("exw"+i);if(w){w.classList.add("on");clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove("on"),4000)}}};
+["paste","drop","copy","cut","dragstart","contextmenu"].forEach(ev=>$("exMain").addEventListener(ev,exBlock));
+$("exMain").addEventListener("beforeinput",e=>{if(/^insertFrom(Paste|Drop|Yank)/.test(e.inputType))exBlock(e)});
 function exCnt(it){const n=it.a.length;return`Đã viết <b>${n}</b> ký tự, còn lại ${EX_MAX_CH-n}${it.p.poem&&!E.test&&!E.over?`<span class="acc">Độ chính xác: ${exAcc(it)}%</span>`:""}`}
 function exFiles(it,i){return it.files.map((f,k)=>`<div><span>📄 ${esc(f.name)}</span><small class="st">${Math.max(1,Math.round(f.size/1024))} KB</small>${f.st?`<small class="st ${f.st==="ok"?"ok":f.st==="bad"?"bad":""}">${esc(f.msg)}</small>`:""}${E.over?"":`<button data-rm="${i}|${k}" aria-label="Bỏ tệp ${esc(f.name)}">✕</button>`}</div>`).join("")}
 function exDraw(){
@@ -955,8 +989,8 @@ function exSide(){
   if(!E.over){set("exK1","Thời gian làm bài:");set("exV1",E.test?HK1_MIN[E.kind]+" phút":"Không giới hạn");set("exK2","Số câu đã trả lời:");set("exV2",`${k}/${n}`);
     set("exTl",E.test?"Thời gian còn lại:":"Thời gian đã làm:");set("exB1","Đóng");set("exB2","Nộp bài");
     $("exLg").innerHTML=`<span class="a">Trả lời</span><span>Chưa trả lời</span>`;$("exClock").classList.remove("res")}
-  else{if(tn){set("exK1","Số câu đúng:");set("exV1",`${R.score}/${R.total}`);set("exK2","Điểm:");set("exV2",`${num(R.p10)}/10`);set("exTime",`${num(R.p10)} điểm`)}
-    else{set("exK1","Số câu đã làm:");set("exV1",`${k}/${n}`);set("exK2",R.total?"Độ chính xác gõ:":"Chấm điểm:");set("exV2",R.total?R.pct+"%":"Thầy cô chấm");set("exTime",E.test?"Đã nộp":"Đã xong")}
+  else{if(tn){set("exK1","Số câu đúng:");set("exV1",`${R.score}/${R.total}`);set("exK2","Điểm trắc nghiệm:");set("exV2",`${num(R.p5)}/5`);set("exTime",`${num(R.p5)}/5 điểm`)}
+    else{set("exK1","Số câu đã làm:");set("exV1",`${k}/${n}`);set("exK2","Điểm tự luận:");set("exV2",R.auto?`${num(R.p5)}/${num(R.auto)}`+(R.auto<5?" + thầy cô chấm":""):"Thầy cô chấm");set("exTime",R.auto===5?`${num(R.p5)}/5 điểm`:E.test?"Đã nộp":"Đã xong")}
     set("exTl","Kết quả:");set("exB1","Về trang chủ");set("exB2","Làm lại");$("exClock").classList.remove("low");$("exClock").classList.add("res");
     $("exLg").innerHTML=tn?`<span class="o">Đúng</span><span class="x">Sai / chưa làm</span>`:`<span class="a">Đã làm</span><span>Chưa làm</span>`}
   $("exGrid").innerHTML=E.items.map((it,i)=>{let v="_",c="";
@@ -973,7 +1007,9 @@ $("exMain").addEventListener("change",e=>{const t=e.target;
   else if(t.dataset.f!=null){exAddFiles(+t.dataset.f,[...t.files]);t.value=""}
 });
 $("exMain").addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("ex-ta")||E.over)return;
-  const i=+t.dataset.i,it=E.items[i],was=exDone(it);it.a=t.value;$("exc"+i).innerHTML=exCnt(it);if(was!==exDone(it))exSide();
+  const i=+t.dataset.i,it=E.items[i],was=exDone(it);
+  if(t.value.length-it.a.length>25){const p=t.selectionStart-(t.value.length-it.a.length);t.value=it.a;t.selectionStart=t.selectionEnd=Math.max(0,p);E.paste=(E.paste||0)+1;const w=$("exw"+i);if(w){w.classList.add("on");clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove("on"),4000)}return}
+  it.a=t.value;$("exc"+i).innerHTML=exCnt(it);if(was!==exDone(it))exSide();
   clearTimeout(E.sv);E.sv=setTimeout(exSave,400)});
 $("exMain").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.att!=null)$("exf"+b.dataset.att).click();
@@ -1008,27 +1044,30 @@ function exFinish(auto){
   const h={name:S.name.trim(),cls:S.cls,lv:E.lv,title:E.title,date:new Date().toLocaleString("vi-VN")};let rec=true;
   if(E.kind==="tn"){E.items.forEach(it=>it.done=true);
     h.total=E.items.length;h.score=E.items.filter(it=>it.a===it.r.correct[0]).length;h.pct=h.total?Math.round(h.score/h.total*100):0;
-    h.mode=E.test?"Kiểm tra":"Ôn luyện";h.p10=h.total?Math.round(h.score/h.total*1000)/100:0;
-    if(E.test){h.pts=h.p10;h.max=10;h.secs=secs}}
+    h.mode=E.test?"Kiểm tra":"Ôn luyện";h.p5=h.total?Math.round(h.score/h.total*500)/100:0;
+    if(E.test){h.pts=h.p5;h.max=5;h.secs=secs}}
   else{const P=E.items.filter(it=>it.p.poem),acc=P.map(exAcc);
     h.mode=E.test?"Thực hành":"Luyện gõ";h.total=P.length;h.score=P.filter((it,k)=>acc[k]>=it.p.pass).length;h.pct=acc.length?Math.round(acc.reduce((a,b)=>a+b,0)/acc.length):0;
     rec=P.length>0; // bài PowerPoint: thầy cô chấm, không đưa vào xếp hạng
-    if(E.test)exSend(h)}
+    // 5 điểm tự luận = trung bình điểm các câu (mỗi câu chấm thang 5 theo rubric)
+    const sc=E.items.map(exScore),n=sc.length||1;h.auto=Math.round(sc.reduce((a,x)=>a+x.auto,0)/n*100)/100;h.p5=Math.round(sc.reduce((a,x)=>a+x.got,0)/n*100)/100;h.paste=E.paste||0;
+    if(E.test){if(h.auto===5){h.pts=h.p5;h.max=5}h.secs=secs;exSend(h,sc)}}
   E.res={...h,secs,auto};
-  if(rec){const s={...h};delete s.p10;HIST.unshift(s);saveHist();saveResult(s)}
+  if(rec){const s={...h};delete s.p5;delete s.auto;delete s.paste;HIST.unshift(s);saveHist();saveResult(s)}
   exDraw();$("exMain").scrollTop=0;scrollTo(0,0);
   const R=E.res,msg=R.pct===100?"Xuất sắc!":R.pct>=80?"Rất tốt.":R.pct>=50?"Khá. Xem lại các câu sai để ôn thêm.":"Cần cố gắng thêm. Em hãy xem lại từng câu.";
   modal(`<span class="kick">${auto?"Hết giờ – bài đã tự nộp":E.test?"Đã nộp bài":"Đã xong"}</span><h2 style="margin-top:4px">${E.kind==="tn"?"Bài trắc nghiệm":"Bài thực hành"}</h2>
-    ${E.kind==="tn"?`<div class="score" style="margin-top:12px"><div class="big">${num(R.p10)}<small> / 10 điểm</small></div><div><b>${msg}</b><div class="mute">${R.score}/${R.total} câu đúng · ${fmt(R.secs)}</div></div></div>`
-    :`<p>${R.total?`Độ chính xác bài gõ: <b>${R.pct}%</b> (${R.score}/${R.total} bài đạt từ ${E.items[0].p.pass||90}%). `:""}${E.test?"Bài làm và tệp đính kèm đã được gửi cho thầy cô chấm. Em xem trạng thái gửi tệp ở từng câu.":"Em xem lại từng dòng gõ sai bên dưới bài thơ."}</p>`}`,
+    ${E.kind==="tn"?`<div class="score" style="margin-top:12px"><div class="big">${num(R.p5)}<small> / 5 điểm</small></div><div><b>${msg}</b><div class="mute">Phần trắc nghiệm · ${R.score}/${R.total} câu đúng · ${fmt(R.secs)}</div></div></div>`
+    :`${R.auto?`<div class="score" style="margin-top:12px"><div class="big">${num(R.p5)}<small> / ${R.auto===5?"5 điểm":num(R.auto)+" điểm máy chấm"}</small></div><div><b>Phần tự luận (5 điểm)</b><div class="mute">${R.auto<5?`Thầy cô chấm thêm ${num(5-R.auto)} điểm còn lại trên tệp đính kèm.`:"Máy chấm theo thang điểm của đề."}</div></div></div>`:""}<p>${R.total?`Độ chính xác bài gõ: <b>${R.pct}%</b> (${R.score}/${R.total} bài đạt từ ${E.items[0].p.pass||90}%). `:""}${E.test?"Bài làm và tệp đính kèm đã được gửi cho thầy cô chấm. Em xem trạng thái gửi tệp ở từng câu.":"Em xem lại từng dòng gõ sai bên dưới bài thơ."}</p>`}`,
     "","Xem lại bài làm");
 }
 async function exPost(o){try{const r=await withTimeout(fetch(APPS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}),60000);
   if(!r)return null;const j=await r.json();return j&&j.ok?j:null}catch(e){return null}}
 const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(f)});
-async function exSend(h){ // gửi bài thực hành + tệp lên Google Sheet / Drive (Code.gs)
+async function exSend(h,sc){ // gửi bài thực hành + tệp lên Google Sheet / Drive (Code.gs)
   const ex=E,who={name:h.name,cls:h.cls,lv:h.lv,title:h.title};
-  exPost({action:"practice",...who,answers:ex.items.map((it,i)=>({cau:i+1,de:it.p.de,bai:it.p.poem?it.p.poem.title:it.p.app,text:it.a,acc:it.p.poem?exAcc(it):"",files:it.files.map(f=>f.name).join(", ")}))});
+  exPost({action:"practice",...who,answers:ex.items.map((it,i)=>({cau:i+1,de:it.p.de,bai:it.p.poem?it.p.poem.title:it.p.app,text:it.a,acc:it.p.poem?exAcc(it):"",files:it.files.map(f=>f.name).join(", "),
+    diem:sc[i].got,diemMay:sc[i].auto,dan:h.paste}))});
   for(const[i,it]of ex.items.entries())for(const f of it.files){
     f.st="wait";f.msg="Đang gửi…";if(E===ex)$("exfl"+i).innerHTML=exFiles(it,i);
     let j=null;try{j=await exPost({action:"upload",...who,cau:i+1,fileName:f.name,mime:f.type||"application/octet-stream",data:await toB64(f.file)})}catch(e){}

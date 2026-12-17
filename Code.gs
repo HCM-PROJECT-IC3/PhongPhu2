@@ -60,12 +60,16 @@ const SH_TH = 'ThucHanh', THU_MUC = 'Tin học Nhí - Bài thực hành';
 const DUOI_TEP = /\.(docx?|pptx?|ppsx?|xlsx?|odt|odp|ods|rtf|txt)$/i, TEP_MAX = 4 * 1024 * 1024;
 const s_ = (x, n) => String(x == null ? '' : x).slice(0, n);
 function practice_(h) {
-  const sh = sheetOf_(SH_TH, ['Thời gian', 'Họ tên', 'Lớp', 'Khối', 'Bài', 'Câu', 'Đề', 'Nội dung', 'Bài làm', 'Độ chính xác (%)', 'Tệp đính kèm']);
+  const head = ['Thời gian', 'Họ tên', 'Lớp', 'Khối', 'Bài', 'Câu', 'Đề', 'Nội dung', 'Bài làm', 'Độ chính xác (%)', 'Tệp đính kèm',
+    'Điểm máy chấm', 'Trên số điểm máy chấm (/5)', 'Số lần cố dán bài'];
+  const sh = sheetOf_(SH_TH, head);
+  if (sh.getLastColumn() < head.length) sh.getRange(1, 1, 1, head.length).setValues([head]); // sheet cũ: thêm cột mới
+  const n_ = v => v === '' || v == null || isNaN(Number(v)) ? '' : Number(v);
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const now = new Date();
     const rows = (h.answers || []).slice(0, 10).map(a => [now, s_(h.name, 60), s_(h.cls, 10), s_(h.lv, 20), s_(h.title, 200),
-      Number(a.cau) || '', s_(a.de, 5), s_(a.bai, 100), s_(a.text, 4000), a.acc === '' || a.acc == null ? '' : Number(a.acc), s_(a.files, 500)]);
+      Number(a.cau) || '', s_(a.de, 5), s_(a.bai, 100), s_(a.text, 4000), n_(a.acc), s_(a.files, 500), n_(a.diem), n_(a.diemMay), n_(a.dan)]);
     if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
     return { ok: true };
   } finally { lock.releaseLock(); }
